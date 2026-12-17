@@ -51,7 +51,6 @@ src/main/java/
 | PATCH | `/students/updateOne/{id}` | Partially update student |
 | DELETE | `/students/deleteOne/{id}` | Delete student |
 
-*Adjust the endpoint paths according to your actual controller mappings.*
 
 ## ✅ Validation
 
