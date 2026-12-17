@@ -1,0 +1,13 @@
+package in.strikes.demoDtoCrud;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class DemoDtoCrudApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
