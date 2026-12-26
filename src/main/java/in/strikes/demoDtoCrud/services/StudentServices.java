@@ -6,18 +6,21 @@ import in.strikes.demoDtoCrud.dto.StudentUpdateDTO;
 import in.strikes.demoDtoCrud.entity.Student;
 import in.strikes.demoDtoCrud.exception.StudentNotFoundException;
 import in.strikes.demoDtoCrud.repository.StudentRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Service
-public class StudentServies {
+public class StudentServices {
 
     //Constructor Mapping
    private final StudentRepository studentRepository;
-   public StudentServies(StudentRepository studentRepository){
+   public StudentServices(StudentRepository studentRepository){
        this.studentRepository = studentRepository;
    }
 
@@ -38,6 +41,20 @@ public class StudentServies {
       }
        return responseList;
    }
+
+   //GetAllStudentWithDefaultPagination
+    public Page<StudentResponseDTO> getAllStudentWithDefaultPagination(){
+       Pageable pageable = PageRequest.of(0,10, Sort.by("name").ascending());
+       Page<Student> students = studentRepository.findAll(pageable);
+       return students.map(student -> convertResponseDTO(student));
+    }
+
+    //GetStudentWithPagination
+    public Page<StudentResponseDTO> getStudentWithPagination(Pageable pageable){
+       Page<Student> students =  studentRepository.findAll(pageable);
+       return students.map(student-> convertResponseDTO(student));
+    }
+
 
    //GetOne
    public StudentResponseDTO getStudentById(Long id){
@@ -93,12 +110,10 @@ public class StudentServies {
 
    private Student convertToEntity(StudentRequestDTO dto){
        Student student = new Student();
-
        student.setName(dto.getName());
        student.setEmail(dto.getEmail());
        student.setRollNo(dto.getRollNo());
        student.setAge(dto.getAge());
-
        return student;
    }
 
