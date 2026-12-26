@@ -4,10 +4,9 @@ import in.strikes.demoDtoCrud.dto.StudentRequestDTO;
 import in.strikes.demoDtoCrud.dto.StudentResponseDTO;
 import in.strikes.demoDtoCrud.dto.StudentUpdateDTO;
 import in.strikes.demoDtoCrud.entity.Student;
+import in.strikes.demoDtoCrud.exception.StudentNotFoundException;
 import in.strikes.demoDtoCrud.repository.StudentRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,14 +42,14 @@ public class StudentServies {
    //GetOne
    public StudentResponseDTO getStudentById(Long id){
         Student student= studentRepository.findById(id)
-               .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not Found"));
+               .orElseThrow(()-> new StudentNotFoundException("Student not found with ID:" + id ));
        return convertResponseDTO(student);
    }
 
    //PutUpdate
    public StudentUpdateDTO updateStudent(Long id, StudentRequestDTO studentReq){
        Student existingStudent = studentRepository.findById(id)
-               .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not Found"));
+               .orElseThrow(() -> new StudentNotFoundException("Student not found with ID:" + id));
 
        existingStudent.setName(studentReq.getName());
        existingStudent.setEmail(studentReq.getEmail());
@@ -64,7 +63,7 @@ public class StudentServies {
    //Patch Update
    public StudentUpdateDTO updateStudentOne(Long id, StudentUpdateDTO update){
        Student exisitingStudent = studentRepository.findById(id)
-               .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not Found"));
+               .orElseThrow(() -> new StudentNotFoundException("Student not found with ID:" +id));
 
        if(update.getName()!= null){
            exisitingStudent.setName(update.getName());
@@ -86,7 +85,7 @@ public class StudentServies {
    //Delete
    public Student deleteStudentById(Long id){
        Student existingStudent = studentRepository.findById(id)
-               .orElseThrow(() -> new RuntimeException("Student not found"));
+               .orElseThrow(() -> new StudentNotFoundException("Student not found with ID:" +id));
         studentRepository.deleteById(id);
 
         return existingStudent;
