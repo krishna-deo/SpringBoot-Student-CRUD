@@ -42,6 +42,13 @@ public class StudentServices {
        return responseList;
    }
 
+    //GetOne
+    public StudentResponseDTO getStudentById(Long id){
+        Student student= studentRepository.findById(id)
+                .orElseThrow(()-> new StudentNotFoundException("Student not found with ID:" + id ));
+        return convertResponseDTO(student);
+    }
+
    //GetAllStudentWithDefaultPagination
     public Page<StudentResponseDTO> getAllStudentWithDefaultPagination(){
        Pageable pageable = PageRequest.of(0,10, Sort.by("name").ascending());
@@ -55,13 +62,55 @@ public class StudentServices {
        return students.map(student-> convertResponseDTO(student));
     }
 
+   //Filter
+    public List<StudentResponseDTO> getStudentByFilter(int age){
+       List<Student> students = studentRepository.findByAge(age);
+       return students.stream()
+               .map(student -> new StudentResponseDTO(
+                       student.getId(),
+                       student.getName(),
+                       student.getEmail(),
+                       student.getRollNo(),
+                       student.getAge()
+               )).toList();
+    }
 
-   //GetOne
-   public StudentResponseDTO getStudentById(Long id){
-        Student student= studentRepository.findById(id)
-               .orElseThrow(()-> new StudentNotFoundException("Student not found with ID:" + id ));
-       return convertResponseDTO(student);
-   }
+    //FindByAgeBetween
+    public List<StudentResponseDTO> findByAgeBetween(int minAge, int maxAge){
+        List<Student> students = studentRepository.findByAgeBetween(minAge, maxAge);
+        return students.stream()
+                .map(student -> new StudentResponseDTO(
+                        student.getId(),
+                        student.getName(),
+                        student.getEmail(),
+                        student.getRollNo(),
+                        student.getAge()
+                )).toList();
+    }
+
+    //Search Individual parameter by combining four features
+    public Page<StudentResponseDTO> searchByOptionalParameters(
+            String name, Integer rollNo, Integer age, Integer minAge, Integer maxAge, Pageable pageable
+    ){
+       if(name != null){
+           Page<Student> students = studentRepository.findByNameContainingIgnoreCase(name, pageable);
+           return students.map(student -> convertResponseDTO(student));
+       }
+       if(rollNo!=null){
+           Page<Student> students = studentRepository.findByRollNo(rollNo, pageable);
+           return students.map(student -> convertResponseDTO(student));
+       }
+       if(age!=null){
+           Page<Student> students = studentRepository.findByAge(age,pageable);
+           return students.map(student -> convertResponseDTO(student));
+       }
+       if(minAge!=null &&  maxAge!=null){
+           Page<Student> students = studentRepository.findByAgeBetween(minAge,maxAge,pageable);
+           return students.map(student->convertResponseDTO(student));
+       }
+       Page<Student> students = studentRepository.findAll(pageable);
+       return students.map(student -> convertResponseDTO(student));
+    }
 
    //PutUpdate
    public StudentUpdateDTO updateStudent(Long id, StudentRequestDTO studentReq){
@@ -104,10 +153,10 @@ public class StudentServices {
        Student existingStudent = studentRepository.findById(id)
                .orElseThrow(() -> new StudentNotFoundException("Student not found with ID:" +id));
         studentRepository.deleteById(id);
-
         return existingStudent;
    }
 
+   //Convert Entity to DTO
    private Student convertToEntity(StudentRequestDTO dto){
        Student student = new Student();
        student.setName(dto.getName());
@@ -126,6 +175,7 @@ public class StudentServices {
        dto.setRollNo(student.getRollNo());
        return dto;
    }
+
     private StudentUpdateDTO convertUpdatedResponseDTO(Student student){
         StudentUpdateDTO dto = new StudentUpdateDTO();
         dto.setName(student.getName());
